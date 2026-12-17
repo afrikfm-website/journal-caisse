@@ -1,0 +1,25 @@
+# .gitignore - Fichiers à exclure du dépôt Git
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+*.py.wh
+
+# SQLite
+*.db
+*.sqlite3
+
+# Logs et artefacts
+*.log
+*.sql
+
+# Système d'exploitation
+.DS_Store
+Thumbs.db
+
+# Fichiers de déploiement sensibles (ne pas commit)
+.env

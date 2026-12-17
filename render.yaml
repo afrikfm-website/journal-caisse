@@ -1,0 +1,49 @@
+# render.yaml - Configuration Render.com pour Journal de Caisse
+# Déployer depuis GitHub : New Web Service → Upload Git Repository
+
+services:
+  - type: web
+    name: journal-caisse
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port \$PORT
+    envVars:
+      PYTHON_VERSION: "3.12"
+      SECRET_KEY: changeme
+      DATABASE_PATH: ./caisse.db
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: caisse2026
+      DG_USER: dg
+      DG_PASSWORD: dg2026
+    # Render utilise un disque persistant /var/data pour les fichiers statiques
+    # Pour persister la base de données caisse.db entre les redéploiements :
+    # - Either utiliser un disque disque persistant Render monté sur /var/data
+    # - Either basculer vers PostgreSQL (voir NOTES ci-dessous)
+    healthCheckPath: /health
+    # Timeout pour le démarrage (secondes)
+    plan: free
+
+# NOTES IMPORTANTES pour la persistance :
+# -------------------------------------
+# 1. La base de données SQLite caisse.db est stockée dans le répertoire de travail de l'application.
+#    À chaque redéploiement Git, le contenu du repo remplace l'ancien - la base de données
+#    locale est perdue si elle n'est pas persistée.
+#
+# 2. Options pour conserver les données :
+#    a) Sur Render Free/Starter : créer un disque persistant (Persistent Disk) de 1Go
+#       le monter dans le service, et définir DATABASE_PATH=/var/data/caisse.db
+#       Dans ce cas, ajouter à render.yaml :
+#         volumes:
+#           - name: data
+#             mount_path: /var/data
+#    b) Basculer vers PostgreSQL (recommandé pour la production) :
+#       - Créer une base PostgreSQL sur Render
+#       - Remplacer les fonctions get_conn()/init_db() par psycopg2 ou asyncpg
+#       - Déplacer DATABASE_PATH vers DATABASE_URL
+#    c) Utiliser le disque /home/data de Render (disque efimère sur le plan Free)
+#
+# 3. La clé secrète SECRET_KEY doit être changée après le premier déploiement.
+#    Générez-en une nouvelle : python -c "import secrets; print(secrets.token_hex(32))"
+#
+# 4. Les mots de passe admin (ADMIN_PASSWORD) et dg (DG_PASSWORD) sont stockés en clair
+#    dans les variables d'environnement Render. Utilisez des valeurs fortes.

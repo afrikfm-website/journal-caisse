@@ -1,0 +1,107 @@
+        background-color: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        }
+        
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(6, 214, 160, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 360px;
+            }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #059669);
+            color: white;
+            }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0891b2, var(--accent));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 214, 160, 0.3);
+            }
+        
+        .input-field {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            border-radius: 8px;
+            padding: 10px 14px;
+            width: 100%;
+            font-size: 15px;
+            }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent);
+            }
+        
+        .link-text {
+            color: var(--muted);
+            text-decoration: none;
+            }
+        
+        .link-text:hover {
+            color: var(--accent);
+            }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen">
+    <div class="glass-panel">
+        <div class="p-8">
+            <div class="text-center mb-6">
+                <div class="logo-text">Journal de Caisse</div>
+                <div class="text-sm text-muted mb-2">Courtage Assurance automobile · FCFA</div>
+            </div>
+            
+            <form method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Nom d'utilisateur</label>
+                    <input type="text" name="username" class="input-field" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Mot de passe</label>
+                    <input type="password" name="password" class="input-field" required>
+                </div>
+                <button type="submit" class="btn-primary w-full py-3 rounded-lg text-lg font-medium">Se connecter</button>
+            </form>
+            
+            <p class="text-center text-sm text-muted mt-4">
+                <a href="#" class="link-text" id="show-register">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Redirection automatique vers l'accueil si déjà connecté
+        const token = document.cookie.replace(/(?:(?:^|.*)\s*session_token\s*=\s*([^;]*).*$)|^.*$/, '$1');
+        if (token) {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

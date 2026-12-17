@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal de Caisse - Courtage Assurance</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%92%3C/text%3E%3C/svg%3E">
+    
+    <!-- Tailwind CSS embarqué localement (fonctionne hors ligne) -->
+    <script src="/static/tailwind.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: 'rgb(var(--bg-rgb) / <alpha-value>)',
+                        'bg-subtle': 'rgb(var(--bg-subtle-rgb) / <alpha-value>)',
+                        fg: 'rgb(var(--fg-rgb) / <alpha-value>)',
+                        muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+                        accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+                        danger: 'rgb(var(--danger-rgb) / <alpha-value>)',
+                        warning: 'rgb(var(--warning-rgb) / <alpha-value>)',
+                        info: 'rgb(var(--info-rgb) / <alpha-value>)',
+                        border: 'rgb(var(--border-rgb) / <alpha-value>)',
+                        card: 'rgb(var(--card-rgb) / <alpha-value>)',
+                        brand: { 200: '#bae6fd', 300: '#7dd3fc' }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --bg-subtle: #1a1a24;
+            --fg: #e8e8f0;
+            --muted: #71717a;
+            --accent: #06d6a0;
+            --accent-soft: rgba(6, 214, 160, 0.15);
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --info: #38bdf8;
+            --card: #161620;
+            --border: #2a2a3a;
+            --bg-rgb: 15 15 26;
+            --bg-subtle-rgb: 26 26 36;
+            --fg-rgb: 232 232 240;
+            --muted-rgb: 113 113 122;
+            --accent-rgb: 6 214 160;
+            --danger-rgb: 255 71 87;
+            --warning-rgb: 255 165 2;
+            --info-rgb: 56 189 248;
+            --card-rgb: 22 22 32;
+            --border-rgb: 42 42 58;
+        }
+        
+        [data-theme="light"] {
+            --bg: #f8f9fa;
+            --bg-subtle: #ffffff;
+            --fg: #1e293b;
+            --muted: #64748b;
+            --accent: #059669;
+            --accent-soft: rgba(5, 150, 105, 0.1);
+            --danger: #dc2626;
+            --warning: #d97706;
+            --info: #0891b2;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --bg-rgb: 248 249 250;
+            --bg-subtle-rgb: 255 255 255;
+            --fg-rgb: 30 41 59;
+            --muted-rgb: 100 116 139;
+            --accent-rgb: 5 150 105;
+            --danger-rgb: 220 38 38;
+            --warning-rgb: 217 119 6;
+            --info-rgb: 8 145 178;
+            --card-rgb: 255 255 255;
+            --border-rgb: 226 232 240;
+        }
+        
+        body {
+            font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+        
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(6, 214, 160, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #059669);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0891b2, var(--accent));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 214, 160, 0.3);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: #1e293b;
+        }
+        
+        .btn-soft {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        
+        .input-field {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            border-radius: 8px;
+            padding: 10px 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        
+        .select-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3C");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 30px;
+        }
+        
+        .badge {
+            font-size: 75%;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        
+        .table-row-hover tbody tr:hover {
+            background: var(--accent-soft);
+        }
+        
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .card {
+                border: 1px solid #dee2e6 !important;
+                box-shadow: none !important;
+            }
+        }
+        
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .alert-blink {
+            animation: pulse-slow 2s ease-in-out infinite;
+        }
+        
+        .sidebar-collapse .nav-link {
+            width: 36px;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        
+        .sidebar-collapse .nav-link span {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen">
+    
+    <!-- Header -->
+    <header class="no-print border-b border-border/50 bg-bg-subtle/80 backdrop-blur-sm fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-info flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16l-4 4 4 4M5 19h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14c0 1 .9 2 2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Journal de Caisse</h1>
+                    <p class="text-xs text-muted">Courtage Assurance · FCFA</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                {% if request.state.username %}
+                <div class="hidden self-center rounded-full bg-danger/20 text-danger text-xs px-2.5 py-0.5" style="box-shadow: 0 0 0 1px rgba(255,71,87,0.3);">
+                    <span class="font-medium text-danger">{{ request.state.username }}</span>
+                </div>
+                <button id="btn-deconnexion" class="btn-soft rounded-lg px-3 py-1 text-xs text-danger/90 hover:text-danger/80 opacity-0 transition-opacity" aria-label="Déconnexion">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    Déconnexion
+                </button>
+                {% else %}
+                <!-- Bouton de connexion -->
+                <button id="btn-connexion" class="btn-soft rounded-lg px-3 py-1 text-xs text-info hover:text-info/80 transition-all" aria-label="Se connecter">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H8m2 6h10m0 6l-4-4m4 4l-4 4"/></svg>
+                    Se connecter
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    
+    <main class="mt-20 min-h-screen">
+        <!-- Flash alerts -->
+        <div id="flash-alerts" class="no-print fixed top-28 right-6 z-50 max-w-md space-y-2">
+            <!-- Alerts injected here -->
+        </div>
+        
+        <!-- Content -->
+        <div class="max-w-7xl mx-auto w-full">
+            <!-- Dashboard KPI Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="card p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-muted text-sm">Total Recettes</p>
+                            <p id="kpi-recettes" class="text-3xl font-extrabold mt-1" style="color: var(--accent);">0 FCFA</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-accent-soft flex items-center justify-center">
+                            <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657-2.047-5.907-2.047-7.558 0M12 8s5.851 2.047 7.558 0m0-8c1.657 2.047 5.907 2.047 7.558 0m0 8A8 8 0 108 8a8 8 0 000 16z"/></svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-muted text-sm">Total Dépenses</p>
+                            <p id="kpi-depenses" class="text-3xl font-extrabold mt-1" style="color: var(--danger);">0 FCFA</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-danger/10 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-danger" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.059-3.214m-5.987 1H2.057c-1.54 0-2.502-1.667-1.059-3.214m7.986 4a4.208 4.208 0 00-1.004-3.224 4.208 4.208 0 00-3.224 1.004m8.829 1a4.208 4.208 0 01-3.224 1.004 4.208 4.208 0 00-1.004 3.224m8.829-5a4.208 4.208 0 00-3.224-1.004 4.208 4.208 0 01-1.004-3.224m8.829 7a4.208 4.208 0 00-1.004 3.224 4.208 4.208 0 01-3.224 1.004"/></svg>
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted mt-1">Solde de caisse</p>
+                    <p id="kpi-solde" class="text-2xl font-bold mt-1" style="color: var(--accent);">0 FCFA</p>
+                </div>
+                
+                <div class="card p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-muted text-sm">Nombre d'alertes J-2</p>
+                            <p id="kpi-alertes" class="text-3xl font-extrabold mt-1" style="color: var(--warning);">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-warning" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.059-3.214m-5.987 1H2.057c-1.54 0-2.502-1.667-1.059-3.214m7.986 4a4.208 4.208 0 00-1.004-3.224 4.208 4.208 0 00-3.224 1.004m8.829 1a4.208 4.208 0 01-3.224 1.004 4.208 4.208 0 00-1.004 3.224m8.829-5a4.208 4.208 0 00-3.224-1.004 4.208 4.208 0 01-1.004-3.224m8.829 7a4.208 4.208 0 00-1.004 3.224 4.208 4.208 0 01-3.224 1.004"/></svg>
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted mt-1">Contrats à renouveler</p>
+                </div>
+                
+                <div class="card p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-muted text-sm">Solde actuel</p>
+                            <p id="kpi-solde-courant" class="text-3xl font-extrabold mt-1" style="color: var(--info);">0 FCFA</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-info/10 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-info" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Formulaire de saisie -->
+            <section class="no-print card p-6 mb-6">
+                <h3 class="text-semibold mb-4">Nouvelle opération de caisse</h3>
+                <form id="nouvelle-form" class="space-y-5">
+                    <div class="grid grid-cols-1 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Type</label>
+                            <select id="type" name="type" class="input-field select-field w-full" required>
+                                <option value="">Sélectionner un type</option>
+                                <option value="RECETTE">Recette</option>
+                                <option value="DEPENSE">Dépense</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Rubrique</label>
+                            <select id="rubrique" name="rubrique" class="input-field select-field w-full" disabled required>
+                                <option value="">Sélectionner un type d'abord</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="champs-generiques" class="grid grid-cols-1 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Libellé</label>
+                            <input type="text" id="libelle" name="libelle" class="input-field w-full" placeholder="Ex: Commission sur souscription MR" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Montant (FCFA)</label>
+                            <input type="number" id="montant" name="montant" class="input-field w-full" min="1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Mode de paiement</label>
+                            <select id="mode_paiement" name="mode_paiement" class="input-field select-field w-full">
+                                <option value="Espèces">Espèces</option>
+                                <option value="Mobile Money">Mobile Money</option>
+                                <option value="Virement">Virement</option>
+                                <option value="Chèque">Chèque</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Référence</label>
+                            <input type="text" id="reference" name="reference" class="input-field w-full" placeholder="Auto-générée (ex: REC-2026-0001)">
+                        </div>
+                    </div>
+                    
+                    <!-- Bloc spécifique aux souscriptions -->
+                    <div id="souscription-bloc" class="hidden p-5 bg-bg-subtle rounded-xl border border-border/30 mt-5">
+                        <h4 class="text-sm font-medium text-warning mb-3">Souscription assurance</h4>
+                        <p class="text-xs text-muted mb-4">Ces champs seront enregistrés dans la table des souscriptions et reverseront automatiquement le montant dans le journal.</p>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nom de l'assuré</label>
+                                <input type="text" id="nom_assure" name="nom_assure" class="input-field w-full" required disabled>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Téléphone client</label>
+                                <input type="tel" id="telephone_client" name="telephone_client" class="input-field w-full" placeholder="+237 697 123 456" required disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Immatriculation</label>
+                                <input type="text" id="immatriculation" name="immatriculation" class="input-field w-full" pattern="[A-Za-z]{2}\s?\d{3}\s?[A-Za-z]{2}" title="Format attendu : LT 123 AB" placeholder="ex: LT 123 AB" required disabled>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Date d'effet</label>
+                                <input type="date" id="date_effet" name="date_effet" class="input-field w-full" required disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Date échéance</label>
+                                <input type="date" id="date_echeance" name="date_echeance" class="input-field w-full" required disabled>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Prime encaissée (FCFA)</label>
+                                <input type="number" id="prime_encaissée" name="prime_encaissée" class="input-field w-full" min="1" required disabled>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-border/20">
+                        <button type="submit" class="btn-primary w-full py-3 rounded-lg text-lg font-medium">Enregistrer l'opération</button>
+                    </div>
+                </form>
+            </section>
+            
+            <!-- Filtres et Tableau -->
+            <section class="no-print card p-6 mb-6">
+                <div class="grid grid-cols-1 lg:grid-cols-6 gap-4">
+                    <!-- Filtres -->
+                    <div class="lg:col-span-2">
+                        <p class="text-muted text-sm mb-3">Filtres</p>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Période</label>
+                                <select id="filtre-periode" class="input-field select-field w-full">
+                                    <option value="TOUT">Tout</option>
+                                    <option value="JOUR">Jour</option>
+                                    <option value="MOIS">Mois</option>
+                                    <option value="ANNEE">Année</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Type</label>
+                                <select id="filtre-type" class="input-field select-field w-full">
+                                    <option value="">Tous types</option>
+                                    <option value="RECETTE">Recette</option>
+                                    <option value="DEPENSE">Dépense</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Rubrique</label>
+                                <select id="filtre-rubrique" class="input-field select-field w-full" disabled>
+                                    <option value="">Sélectionner un type d'abord</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons actions -->
+                    <div class="lg:col-span-4 flex flex-wrap justify-end gap-3">
+                        <button id="btn-export-csv" class="btn-primary rounded-lg px-5 py-2.5 text-sm flex items-center gap-2 hover:opacity-90 transition-opacity" aria-label="Exporter en CSV">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 21l7.586-7.586a2 2 0 012.828 0L16 21m-4-7l7.586 7.586a2 2 0 01-2.828 0L4 14m6.343-6.343l.707.707M6.343 6.343l3.403 3.403a.5.5 0 01-.106.827L6 15a.5.5 0 00.458.317l.853-.357a2.5 2.5 0 013.301 0l.853.357a.5.5 0 01.106.827l3.403-3.403a.5.5 0 00-.106-.827L11.343 6.343a.5.5 0 010-.827l3.403 3.403a.5.5 0 01-.106.827l-3.403 3.403a.5.5 0 00-.827-.106l-3.403-3.403a.5.5 0 01.827-.106l.853.357a2.5 2.5 0 010 3.301l-.853.357a.5.5 0 01-.827.106l-3.403 3.403a.5.5 0 00-.106.827L7.657 11.343a.5.5 0 01-.827-.106L6.343 6.343z"/></svg>
+                            Exporter CSV
+                        </button>
+                        
+                        <button id="btn-imprimer" class="btn-soft rounded-lg px-5 py-2.5 text-sm flex items-center gap-2 hover:bg-bg-subtle transition-all" aria-label="Imprimer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
+                            Imprimer
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Tableau des transactions -->
+            <section class="card p-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold">Journal des Transactions</h2>
+                    <div class="flex items-center gap-2">
+                        <span id="total-ops" class="text-sm text-muted">0 opérations</span>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="table-row-hover">
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Date</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Type</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Rubrique</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Libellé</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Montant</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Solde progressif</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Mode paiement</th>
+                                <th class="text-left text-xs font-medium text-muted p-3 border border-border/20">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-transactions">
+                        <!-- Lignes injectées par JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Alerte J-2 (bandeau en haut) -->
+    <div id="j2-alert-banner" class="no-print fixed top-20 left-0 right-0 z-40 hidden" style="background: linear-gradient(135deg, #ff4757, #ffa502); color: white; padding: 12px 24px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 20px rgba(255,71,87,0.3); animation: slideDown 0.3s ease-out;">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.059-3.214m-5.987 1H2.057c-1.54 0-2.502-1.667-1.059-3.214m7.986 4a4.208 4.208 0 00-1.004-3.224 4.208 4.208 0 00-3.224 1.004m8.829 1a4.208 4.208 0 01-3.224 1.004 4.208 4.208 0 00-1.004 3.224m8.829-5a4.208 4.208 0 00-3.224-1.004 4.208 4.208 0 01-1.004-3.224m8.829 7a4.208 4.208 0 00-1.004 3.224 4.208 4.208 0 01-3.224 1.004"/></svg>
+                <span>⚠️ Alertes d'échéance - Contrats à renouveler sous 48h</span>
+            </div>
+            <button id="close-alert" class="text-white/70 hover:text-white transition-opacity" aria-label="Fermer l'alerte">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Bottom badge counter -->
+    <div id="bottom-badge" class="no-print fixed bottom-6 right-6 z-50 hidden px-4 py-3 rounded-2xl bg-warning/20 text-warning border border-warning/30 text-sm font-medium" style="box-shadow: 0 4px 12px rgba(255,165,2,0.2);">
+        <span id="badge-text">Contrats à renouveler sous 48h</span>
+        <span id="badge-count" class="ml-2 font-bold"></span>
+    </div>
+    
+    <script>
+        // --- Configuration ---
+        const API_BASE = '/api';
+        const _now = new Date();
+        const TODAY = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
+        function echapper(valeur) {
+            return String(valeur ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        }
+        function afficherMessage(message, type = 'succes') {
+            const conteneur = document.getElementById('flash-alerts');
+            if (!conteneur) { return; }
+            const div = document.createElement('div');
+            div.className = `${type === 'erreur' ? 'bg-danger/90' : 'bg-accent/90'} text-white text-sm font-medium px-4 py-3 rounded-lg shadow-lg`;
+            div.setAttribute('role', 'status');
+            div.textContent = message;
+            conteneur.appendChild(div);
+            setTimeout(() => {
+                div.style.opacity = '0';
+                div.style.transition = 'opacity 0.3s';
+                setTimeout(() => div.remove(), 300);
+            }, 4000);
+        }
+        let currentFilters = {
+            periode: 'TOUT',
+            type: '',
+            rubrique: ''
+        };
+        
+        // --- Rubriques dynamiques par type ---
+        const rubriques = {
+            RECETTE: ['Souscription assurance', 'Commission compagnie', 'Frais de dossier / Attestation', 'Autre recette'],
+            DEPENSE: ['Reversement Compagnie', 'Loyer & Charges', 'Fournitures & Impression', 'Transport / Course', 'Salaires / Primes', 'Autre dépense']
+        };
+        
+        // Initialize rubrique filter options
+        const rubriqueSelect = document.getElementById('filtre-rubrique');
+        
+        function updateRubriqueFilter() {
+            rubriqueSelect.innerHTML = '<option value="">Sélectionner un type d\'abord</option>';
+            if (currentFilters.type && rubriques[currentFilters.type]) {
+                rubriques[currentFilters.type].forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r;
+                    opt.textContent = r;
+                    rubriqueSelect.appendChild(opt);
+                });
+            }
+            rubriqueSelect.disabled = !currentFilters.type;
+        }
+        
+        // --- API Calls ---
+        
+        async function chargerKPI() {
+            try {
+                const res = await fetch(`${API_BASE}/kpi`);
+                const kpi = await res.json();
+                
+                document.getElementById('kpi-recettes').textContent = formatMontant(kpi.total_recettes) + ' FCFA';
+                document.getElementById('kpi-depenses').textContent = formatMontant(kpi.total_depenses) + ' FCFA';
+                document.getElementById('kpi-solde').textContent = formatMontant(kpi.solde) + ' FCFA';
+                document.getElementById('kpi-alertes').textContent = kpi.alertes_j2;
+                
+                // Mise à jour du solde courant (progressif)
+                const solleCourant = kpi.solde >= 0 ? '+' + formatMontant(kpi.solde) : formatMontant(kpi.solde);
+                document.getElementById('kpi-solde-courant').textContent = solleCourant + ' FCFA';
+                
+                // Mise à jour du badge compteur
+                const countSpan = document.getElementById('badge-count');
+                if (kpi.alertes_j2 > 0) {
+                    countSpan.textContent = kpi.alertes_j2;
+                    document.getElementById('bottom-badge').classList.remove('hidden');
+                } else {
+                    document.getElementById('bottom-badge').classList.add('hidden');
+                }
+                
+            } catch (err) {
+                console.error('Erreur chargement KPI:', err);
+            }
+        }
+        
+        function formatMontant(montant) {
+            if (montant >= 1000000) {
+                return (montant / 1000000).toFixed(1) + ' M';
+            }
+            return montant.toLocaleString('fr-FR');
+        }
+        
+        async function chargerAlertesJ2() {
+            try {
+                const res = await fetch(`${API_BASE}/alertes/j-2`);
+                const data = await res.json();
+                
+                const alertes = data.alertes;
+                const count = data.count;
+                
+                if (count > 0) {
+                    // Afficher le bandeau d'alerte
+                    const banner = document.getElementById('j2-alert-banner');
+                    const alertCountSpan = document.getElementById('alerts-count');
+                    
+                    alertCountSpan.textContent = count;
+                    document.getElementById('alerts-badge').classList.remove('hidden');
+                    banner.classList.remove('hidden');
+                    banner.classList.add('flex');
+                    
+                    // Ajouter classe de clignotement
+                    banner.classList.add('alert-blink');
+                    
+                    // Compteur dans le badge
+                    document.getElementById('badge-count').textContent = count;
+                    document.getElementById('bottom-badge').classList.remove('hidden');
+                    
+                    // Sons optionnels (commentés par défaut)
+                    // playSound('alert');
+                    
+                    // Auto-disparition après 10 secondes si pas d'action
+                    setTimeout(() => {
+                        banner.classList.add('hidden');
+                        banner.classList.remove('flex');
+                        banner.classList.remove('alert-blink');
+                    }, 10000);
+                } else {
+                    MasquerAlertesJ2();
+                }
+                
+            } catch (err) {
+                console.error('Erreur alertes J-2:', err);
+            }
+        }
+        
+        function MasquerAlertesJ2() {
+            const banner = document.getElementById('j2-alert-banner');
+            banner.classList.add('hidden');
+            banner.classList.remove('flex');
+            banner.classList.remove('alert-blink');
+            document.getElementById('bottom-badge').classList.add('hidden');
+            document.getElementById('alerts-badge').classList.add('hidden');
+            document.getElementById('alerts-count').textContent = '0';
+        }
+        
+        let compteurRequetes = 0;
+        async function chargerTransactions(filters = {}) {
+            const numeroRequete = ++compteurRequetes;
+            try {
+                const params = new URLSearchParams();
+                if (filters.periode) params.append('periode', filters.periode);
+                if (filters.type) params.append('type', filters.type);
+                if (filters.rubrique) params.append('rubrique', filters.rubrique);
+                if (filters.dateDebut) params.append('date_debut', filters.dateDebut);
+                if (filters.dateFin) params.append('date_fin', filters.dateFin);
+                
+                const res = await fetch(`${API_BASE}/transactions?${params.toString()}`);
+                const transactions = await res.json();
+                if (numeroRequete !== compteurRequetes) { return; }
+                
+                const tbody = document.getElementById('tbody-transactions');
+                tbody.innerHTML = '';
+                
+                if (transactions.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-muted text-sm">Aucune pièce ne correspond aux filtres sélectionnés.</td></tr>';
+                    document.getElementById('total-ops').textContent = '0 opérations';
+                    return;
+                }
+                
+                let totalOps = 0;
+                
+                transactions.forEach((t, idx) => {
+                    const typeClass = t.type === 'RECETTE' ? 'text-emerald-400' : 'text-rose-400';
+                    const typeLabel = t.type === 'RECETTE' ? 'Recette' : 'Dépense';
+                    
+                    const tr = document.createElement('tr');
+                    const libelle = String(t.libelle || '');
+                    tr.innerHTML = `
+                        <td class="text-sm text-muted p-3 border-b border-border/20">${echapper(t.date_operation) || '—'}</td>
+                        <td class="text-sm font-medium ${typeClass} p-3 border-b border-border/20">${typeLabel}</td>
+                        <td class="text-sm text-muted p-3 border-b border-border/20">${echapper(t.rubrique) || '—'}</td>
+                        <td class="text-sm text-fg font-medium p-3 border-b border-border/20 truncate" title="${echapper(libelle)}">${echapper(libelle.substring(0, 50)) || '—'}</td>
+                        <td class="text-right num font-bold ${typeClass} p-3 border-b border-border/20">${formatFCFA(t.montant)}</td>
+                        <td class="text-right num font-semibold p-3 border-b border-border/20 ${Number(t.solde_progressif) >= 0 ? 'text-accent' : 'text-danger'}">${formatFCFA(t.solde_progressif)}</td>
+                        <td class="text-sm text-muted p-3 border-b border-border/20">${echapper(t.mode_paiement) || '—'}</td>
+                        <td class="text-right p-3 border-b border-border/20">
+                            <button class="mono text-xs text-brand-300 hover:text-brand-200" 
+                                    data-ref="${echapper(t.reference)}" 
+                                    data-detail="transaction"
+                                    title="Détails">${echapper(t.reference)}</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                    totalOps++;
+                });
+                
+                document.getElementById('total-ops').textContent = `${totalOps} opérations`;
+                
+            } catch (err) {
+                console.error('Erreur chargement transactions:', err);
+            }
+        }
+        
+        function formatFCFA(montant) {
+            const valeur = Number(montant || 0);
+            if (!valeur) return '0 FCFA';
+            return valeur.toLocaleString('fr-FR') + ' FCFA';
+        }
+        
+        function exporterCSV() {
+            window.location.href = `${API_BASE}/export/csv?tout=tout`;
+        }
+        
+        async function importerCSV(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const res = await fetch(`${API_BASE}/import/csv`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert(`${result.enregistre} opérations importées avec succès.`);
+                    chargerKPI();
+                    chargerTransactions(currentFilters);
+                } else {
+                    alert('Erreur lors de l\'importation: ' + (result.message || 'Inconnue'));
+                }
+            } catch (err) {
+                console.error('Erreur import CSV:', err);
+                alert('Erreur lors de l\'importation du fichier.');
+            }
+        }
+        
+        // --- Écouteurs d'événements ---
+        
+        // Filtres
+        document.getElementById('filtre-periode').addEventListener('change', (e) => {
+            currentFilters.periode = e.target.value;
+            chargerTransactions(currentFilters);
+        });
+        
+        document.getElementById('filtre-type').addEventListener('change', (e) => {
+            currentFilters.type = e.target.value;
+            currentFilters.rubrique = ''; // Reset rubrique quand type change
+            updateRubriqueFilter();
+            chargerTransactions(currentFilters);
+        });
+        
+        document.getElementById('filtre-rubrique').addEventListener('change', (e) => {
+            currentFilters.rubrique = e.target.value;
+            chargerTransactions(currentFilters);
+        });
+        
+        // Export
+        document.getElementById('btn-export-csv').addEventListener('click', exporterCSV);
+        document.getElementById('btn-imprimer').addEventListener('click', () => {
+            window.print();
+        });
+        
+        // Fermer l'alerte
+        document.getElementById('close-alert').addEventListener('click', () => {
+            const banner = document.getElementById('j2-alert-banner');
+            banner.classList.add('hidden');
+            banner.classList.remove('flex');
+            banner.classList.remove('alert-blink');
+        });
+        
+        // Basculer le thème clair / sombre
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            const iconeSoleil = document.getElementById('theme-sun');
+            const iconeLune = document.getElementById('theme-moon');
+            const appliquerTheme = (theme) => {
+                document.documentElement.setAttribute('data-theme', theme);
+                if (iconeSoleil && iconeLune) {
+                    iconeSoleil.classList.toggle('hidden', theme !== 'light');
+                    iconeLune.classList.toggle('hidden', theme === 'light');
+                }
+            };
+            appliquerTheme(document.documentElement.getAttribute('data-theme') || 'light');
+            themeToggle.addEventListener('click', () => {
+                const actuel = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                appliquerTheme(actuel === 'light' ? 'dark' : 'light');
+            });
+        }
+        
+        // Nouvelle opération
+        const nouvelleForm = document.getElementById('nouvelle-form');
+        if (nouvelleForm) {
+            nouvelleForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(nouvelleForm);
+                const type = formData.get('type');
+                const rubrique = formData.get('rubrique');
+                if (!type || !rubrique) {
+                    afficherMessage('Veuillez sélectionner un type et une rubrique.', 'erreur');
+                    return;
+                }
+                
+                const isSouscription = rubrique === 'Souscription assurance';
+                
+                if (isSouscription) {
+                    const payload = {
+                        nom_assure: (formData.get('nom_assure') || '').trim(),
+                        telephone_client: (formData.get('telephone_client') || '').trim(),
+                        immatriculation: (formData.get('immatriculation') || '').trim().toUpperCase(),
+                        date_effet: formData.get('date_effet'),
+                        date_echeance: formData.get('date_echeance'),
+                        prime_encaissée: parseInt(formData.get('prime_encaissée'), 10) || 0,
+                        mode_paiement: formData.get('mode_paiement') || 'Virement'
+                    };
+                    if (!payload.nom_assure || !payload.telephone_client || !payload.immatriculation || !payload.date_effet || !payload.date_echeance || payload.prime_encaissée <= 0) {
+                        afficherMessage('Tous les champs de la souscription sont obligatoires.', 'erreur');
+                        return;
+                    }
+                    try {
+                        const res = await fetch(`${API_BASE}/souscriptions`, {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await res.json();
+                        if (res.ok && result.success) {
+                            afficherMessage('Souscription enregistrée : la recette a été ajoutée automatiquement au journal.', 'succes');
+                            nouvelleForm.reset();
+                            populateRubriques('');
+                            chargerKPI();
+                            chargerAlertesJ2();
+                            chargerTransactions(currentFilters);
+                        } else {
+                            afficherMessage('Erreur : ' + (result.message || result.detail || 'inconnue'), 'erreur');
+                        }
+                    } catch (err) {
+                        console.error('Erreur souscription:', err);
+                        afficherMessage('Impossible de contacter le serveur.', 'erreur');
+                    }
+                } else {
+                    const payload = {
+                        reference: (formData.get('reference') || '').trim(),
+                        date_operation: formData.get('date_operation') || TODAY,
+                        type: type,
+                        rubrique: rubrique,
+                        libelle: (formData.get('libelle') || '').trim(),
+                        montant: parseInt(formData.get('montant'), 10) || 0,
+                        mode_paiement: formData.get('mode_paiement') || 'Espèces'
+                    };
+                    if (!payload.libelle || payload.montant <= 0) {
+                        afficherMessage('Le libellé et un montant positif sont obligatoires.', 'erreur');
+                        return;
+                    }
+                    try {
+                        const res = await fetch(`${API_BASE}/transactions`, {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await res.json();
+                        if (res.ok && result.success) {
+                            afficherMessage(`Opération enregistrée (${result.reference}).`, 'succes');
+                            nouvelleForm.reset();
+                            populateRubriques('');
+                            chargerKPI();
+                            chargerAlertesJ2();
+                            chargerTransactions(currentFilters);
+                        } else {
+                            afficherMessage('Erreur : ' + (result.message || result.detail || 'inconnue'), 'erreur');
+                        }
+                    } catch (err) {
+                        console.error('Erreur transaction:', err);
+                        afficherMessage('Impossible de contacter le serveur.', 'erreur');
+                    }
+                }
+            });
+        }
+        
+        function majBlocSouscription() {
+            const rubriqueInp = document.getElementById('rubrique');
+            const bloc = document.getElementById('souscription-bloc');
+            if (!bloc) { return; }
+            const actif = rubriqueInp.value === 'Souscription assurance';
+            bloc.classList.toggle('hidden', !actif);
+            bloc.querySelectorAll('input').forEach((champ) => {
+                champ.disabled = !actif;
+                champ.required = actif;
+                if (!actif) { champ.value = ''; }
+            });
+            const champsGeneriques = document.getElementById('champs-generiques');
+            if (champsGeneriques) {
+                champsGeneriques.classList.toggle('hidden', actif);
+                ['libelle', 'montant'].forEach((id) => {
+                    const champ = document.getElementById(id);
+                    if (!champ) { return; }
+                    champ.disabled = actif;
+                    champ.required = !actif;
+                    if (actif) { champ.value = ''; }
+                });
+            }
+        }
+        
+        // Charger les rubriques selon le type sélectionné
+        function populateRubriques(type) {
+            const rubriqueInp = document.getElementById('rubrique');
+            rubriqueInp.innerHTML = '';
+            const liste = rubriques[type];
+            if (liste) {
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Sélectionner une rubrique';
+                rubriqueInp.appendChild(placeholder);
+                liste.forEach((r) => {
+                    const opt = document.createElement('option');
+                    opt.value = r;
+                    opt.textContent = r;
+                    rubriqueInp.appendChild(opt);
+                });
+                rubriqueInp.disabled = false;
+            } else {
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Sélectionner un type d\'abord';
+                rubriqueInp.appendChild(placeholder);
+                rubriqueInp.disabled = true;
+            }
+            majBlocSouscription();
+        }
+        
+        // Écouteur sur le changement de type dans le formulaire
+        const typeSelectForm = document.getElementById('type');
+        if (typeSelectForm) {
+            typeSelectForm.addEventListener('change', (e) => {
+                populateRubriques(e.target.value);
+            });
+        }
+        
+        // Écouteur sur le changement de rubrique dans le formulaire
+        const rubriqueSelectForm = document.getElementById('rubrique');
+        if (rubriqueSelectForm) {
+            rubriqueSelectForm.addEventListener('change', majBlocSouscription);
+        }
+        
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', async () => {
+            await chargerKPI();
+            await chargerAlertesJ2();
+            chargerTransactions(currentFilters);
+        });
+    </script>
+
+    <script>
+        // Gestion de la connexion/déconnexion
+        const token = document.cookie.replace(/(?:(?:^|.*)\s*session_token\s*=\s*([^;]*).*$)|^.*$/, '');
+        const redirectTo = document.cookie.replace(/(?:(?:^|.*)\s*redirect_to\s*=\s*([^;]*).*$)|^.*$/, '') || '/';
+        
+        // Si connecté, cacher bouton connexion, montrer bouton déconnexion
+        if (token) {
+            document.getElementById('btn-connexion').classList.add('hidden');
+            document.getElementById('btn-deconnexion').classList.remove('hidden');
+            document.getElementById('btn-deconnexion').classList.add('opacity-100');
+            // Gestion déconnexion
+            document.getElementById('btn-deconnexion').addEventListener('click', () => {
+                document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+                document.cookie = 'redirect_to=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+                window.location.href = '/login';
+            });
+        } else {
+            // Sinon, montrer bouton connexion, cacher déconnexion
+            document.getElementById('btn-connexion').classList.remove('hidden');
+            document.getElementById('btn-deconnexion').classList.add('hidden');
+            document.getElementById('btn-deconnexion').classList.remove('opacity-100');
+        }
+        
+        // Redirection automatique si déjà connecté vers la page demandée
+        if (token && window.location.pathname === '/login') {
+            window.location.href = redirectTo || '/';
+        }
+    </script>
+    </body>
+</html>
