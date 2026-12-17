@@ -331,7 +331,7 @@ def creer_souscription(souscription: Dict[str, Any], username: str = Depends(adm
             cursor = conn.execute("INSERT INTO transactions (reference, date_operation, type, rubrique, libelle, montant, mode_paiement) VALUES (?, ?, ?, ?, ?, ?, ?)", (reference, date_effet, "RECETTE", "Souscription assurance", libelle, prime, mode_paiement))
             transaction_id = cursor.lastrowid
         if DATABASE_URL:
-            cursor = conn.execute("INSERT INTO souscriptions (transaction_id, nom_assure, telephone_client, immatriculation, date_effet, date_echeance, prime_encaissée, statut_alerte) VALUES (%s, %s, %s, %s, %s, %s, %s, %s), (transaction_id, nom_assure, telephone, immatriculation, date_effet, date_echeance, prime, "ACTIF)")
+            cursor = conn.execute("INSERT INTO souscriptions (transaction_id, nom_assure, telephone_client, immatriculation, date_effet, date_echeance, prime_encaissée, statut_alerte) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", (transaction_id, nom_assure, telephone, immatriculation, date_effet, date_echeance, prime, "ACTIF"))
         else:
             cursor = conn.execute("INSERT INTO souscriptions (transaction_id, nom_assure, telephone_client, immatriculation, date_effet, date_echeance, prime_encaissée, statut_alerte) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (transaction_id, nom_assure, telephone, immatriculation, date_effet, date_echeance, prime, "ACTIF"))
         if DATABASE_URL:
