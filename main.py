@@ -56,7 +56,7 @@ def _decode_session_token(token: str) -> Optional[str]:
         return None
 
 # === Fonction get_conn ===
-def get_conn() -> Union[sqlite3.Connection, psycopg2.extensions.Connection]:
+def get_conn():
     if DATABASE_URL:
         import psycopg2
         url = DATABASE_URL
