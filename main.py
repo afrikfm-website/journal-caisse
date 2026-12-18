@@ -152,8 +152,7 @@ async def session_middleware(request: Request, call_next):
 @app.get("/login", include_in_schema=False)
 async def login_page(request: Request):
     redirect_to = request.cookies.get("redirect_to", "/")
-    return templates.TemplateResponse("login.html", {"request": request, "redirect_to": redirect_to, "error": None})
-
+return templates.TemplateResponse(request, "login.html", {"redirect_to": redirect_to, "error": None})
 @app.post("/login", include_in_schema=False)
 async def login_post(request: Request):
     form = await request.form()
@@ -169,12 +168,17 @@ async def login_post(request: Request):
         ok = True
         role_tuple = ("dg",)
     if not ok:
-        return templates.TemplateResponse("login.html", {"request": request, "redirect_to": redirect_to, "error": "Identifiants incorrects"})
-    token = _make_session_token(username)
-    sessions[token] = username
-    USER_ROLES[username] = role_tuple
-    response = RedirectResponse(url=redirect_to)
-    response.set_cookie("session_token", token, httponly=True, secure=False, samesite="lax")
+         return templates.TemplateResponse(
+             request,
+             "login.html",
+             {"redirect_to": redirect_to, "error": "Identifiants incorrects"},
+         )
+     token = _make_session_token(username)
+     sessions[token] = username
+     USER_ROLES[username] = role_tuple
+     response = RedirectResponse(url=redirect_to)
+     response.set_cookie("session_token", token, httponly=True, secure=False, samesite="lax")
+     return response
     return response
 
 def get_current_username(request: Request) -> str:
